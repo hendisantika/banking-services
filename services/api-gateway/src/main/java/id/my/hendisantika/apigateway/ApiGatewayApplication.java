@@ -61,7 +61,7 @@ public class ApiGatewayApplication {
                                                 rc
                                                         .setRetries(3)
                                                         .setMethods(HttpMethod.GET)
-                                                        .setBackoff(Duration.ofSeconds(1), Duration.ofSeconds(10), 2, true)
+                                                        .setBackoff(Duration.ofSeconds(1), Duration.ofSeconds(10), 2)
                                         )
                                         .requestRateLimiter(rlc -> rlc.setRateLimiter(redisRateLimiter()).setKeyResolver(keyResolver()))
                                 )
