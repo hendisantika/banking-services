@@ -1,12 +1,16 @@
 # Banking Services
 
 [![Java CI with Maven](https://github.com/hendisantika/banking-services/actions/workflows/maven.yml/badge.svg)](https://github.com/hendisantika/banking-services/actions/workflows/maven.yml)
+![Java](https://img.shields.io/badge/Java-25%20LTS-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot)
+![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-6DB33F?logo=spring)
+[![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025E8C?logo=dependabot)](.github/dependabot.yml)
 
 Banking Services using Microservice Architecture with Spring Cloud
 
 ## Architecture Overview
 
-This project implements a microservices-based banking system using Spring Boot 4.0 and Spring Cloud 2025.1.0.
+This project implements a microservices-based banking system using Spring Boot 4.2 and Spring Cloud 2026.0.0, built and run on **JDK 25 (LTS)**.
 
 ```
                     ┌─────────────────┐
@@ -69,9 +73,9 @@ This project implements a microservices-based banking system using Spring Boot 4
 
 ## Technology Stack
 
-- **Java 25**
-- **Spring Boot 4.0.0**
-- **Spring Cloud 2025.1.0**
+- **Java 25 (LTS)** - Eclipse Temurin
+- **Spring Boot 4.2.0**
+- **Spring Cloud 2026.0.0**
 - **Spring Cloud Gateway** - API Gateway
 - **Netflix Eureka** - Service Discovery
 - **Spring Cloud Config** - Centralized Configuration
@@ -85,8 +89,8 @@ This project implements a microservices-based banking system using Spring Boot 4
 
 ## Prerequisites
 
-- Java 25
-- Maven 3.9+
+- JDK 25 (e.g. Eclipse Temurin 25)
+- Maven 3.10+ (or use the bundled `./mvnw` wrapper)
 - Docker & Docker Compose
 
 ## Getting Started
@@ -110,7 +114,16 @@ done
 
 Drop `-DskipTests` to run the tests as well. They run without any infrastructure (no Config Server, databases, or RabbitMQ needed).
 
-### 3. Start Services (in order)
+### 3. Build Docker Images (optional)
+
+Each service (except Config Server) ships a multi-stage `Dockerfile`: the build stage uses
+`maven:3.10.0-eclipse-temurin-25` and the runtime stage uses `eclipse-temurin:25-jre-alpine`.
+
+```bash
+docker build -t banking/account-service services/account-service
+```
+
+### 4. Start Services (in order)
 
 ```bash
 # 1. Config Server (must start first)
@@ -199,14 +212,22 @@ The API Gateway is secured with OAuth2/JWT using Keycloak:
 
 GitHub Actions ([`.github/workflows/maven.yml`](.github/workflows/maven.yml)) runs on every push and pull request to `main`:
 
-- Builds and tests each service as a separate matrix job on JDK 25 (Temurin)
+- Builds and tests each service as a separate matrix job (`fail-fast: false`) on JDK 25 (Temurin) with Maven caching
 - On push, submits each service's Maven dependency graph to GitHub for Dependabot alerts
 
 Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) keeps these up to date:
 
-- Maven dependencies for every service (daily, with Spring updates grouped)
-- GitHub Actions (daily)
-- Docker base images in the service `Dockerfile`s (weekly)
+| Ecosystem      | Scope                                              | Schedule         | Grouping                                                                       |
+|----------------|----------------------------------------------------|------------------|--------------------------------------------------------------------------------|
+| Maven          | All 7 services                                     | Daily 05:00 WIB  | `spring-boot`, `spring-cloud`, `spring`, `testing`, `maven-plugins`, `minor-and-patch` |
+| GitHub Actions | `.github/workflows`                                | Weekly (Monday)  | `github-actions`                                                               |
+| Docker         | Service `Dockerfile`s                              | Weekly (Monday)  | `docker-images`                                                                |
+| Docker Compose | `docker-composes/*` and service `compose.yaml`     | Weekly (Monday)  | `compose-images`                                                               |
+
+Notes:
+
+- PRs are labelled (`dependencies` + ecosystem) and use conventional commit prefixes (`build(deps)`, `ci(deps)`, `build(docker)`, `build(compose)`).
+- The project is pinned to **JDK 25 (LTS)**: Dependabot ignores JDK major bumps for `eclipse-temurin` and `maven:*-eclipse-temurin-2x` images so build and runtime stay on Java 25.
 
 ## Project Structure
 
